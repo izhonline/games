@@ -1,0 +1,43 @@
+/* Studio home: a short welcome, then one big card per game. */
+.home-hero { text-align: center; background: var(--night); color: var(--light); padding-block: clamp(8rem, 18vh, 11rem) clamp(2.5rem, 5vw, 4rem); }
+.home-hero h1 { max-width: 16ch; margin-inline: auto; font-size: clamp(2.75rem, 1.6rem + 5vw, 6rem); line-height: 1; }
+.home-lead { margin: 1.5rem auto 0; max-width: 38ch; font-size: var(--step-lead); line-height: 1.4; color: var(--light-muted); }
+
+.games { background: var(--night); padding-bottom: clamp(4rem, 8vw, 6rem); }
+.games .inner { display: grid; gap: clamp(1rem, 2.5vw, 1.5rem); }
+
+/* a game: its own footage behind, the name in gold, play first */
+.game { position: relative; isolation: isolate; overflow: hidden; border-radius: 36px; min-height: clamp(30rem, 70svh, 40rem); display: flex; align-items: flex-end; color: var(--light); background: var(--night-2); }
+.game-bg { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; max-width: none; object-fit: cover; transition: transform 900ms var(--ease-out); }
+.game:hover .game-bg { transform: scale(1.04); }
+.game::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, rgba(28, 19, 48, 0.96) 0%, rgba(28, 19, 48, 0.75) 38%, rgba(28, 19, 48, 0.1) 75%); }
+.game-pet { position: absolute; right: clamp(1rem, 5vw, 4rem); top: clamp(1.5rem, 6vw, 4rem); width: clamp(7rem, 16vw, 13rem); filter: drop-shadow(0 18px 22px rgba(10, 4, 24, 0.55)); animation: bob 6s ease-in-out infinite alternate; }
+@keyframes bob { from { transform: translateY(-8px) rotate(-4deg); } to { transform: translateY(10px) rotate(4deg); } }
+.game-body { position: relative; padding: clamp(1.5rem, 5vw, 3.5rem); display: grid; justify-items: start; }
+.game-ring { width: 4.5rem; height: 1.3rem; border: 5px solid var(--gold); border-radius: 50%; margin-bottom: 0.75rem; margin-left: 0.25rem; }
+.game-title { font-size: clamp(2.5rem, 1.5rem + 4vw, 5rem); line-height: 0.95; text-transform: uppercase; color: var(--gold); letter-spacing: -0.01em; }
+.game-line { margin-top: 1rem; max-width: 32ch; font-size: var(--step-lead); line-height: 1.4; }
+.game-facts { margin-top: 1.25rem; display: flex; flex-wrap: wrap; gap: 0.5rem; font-size: var(--step-small); }
+.game-facts li { padding: 0.3rem 0.85rem; border-radius: var(--pill); background: rgba(255, 250, 242, 0.14); }
+.game-actions { margin-top: 2rem; display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 2rem; }
+
+.game-soon { min-height: 0; align-items: center; gap: clamp(1.25rem, 3vw, 2rem); padding: clamp(1.5rem, 4vw, 2.5rem) clamp(1.5rem, 5vw, 3.5rem); }
+.game-soon .game-title { font-size: var(--step-title); text-transform: none; color: var(--light); letter-spacing: -0.02em; }
+.game-soon .game-line { margin-top: 0.35rem; font-size: var(--step-body); color: var(--light-muted); }
+.soon-ring { flex: none; width: 4.5rem; height: 1.3rem; border: 5px solid rgba(255, 201, 74, 0.45); border-radius: 50%; }
+
+@media (max-width: 40em) {
+  .game { min-height: 34rem; border-radius: 28px; }
+  .game.game-soon { min-height: 0; }
+  .game::before { background: linear-gradient(to top, rgba(28, 19, 48, 0.97) 0%, rgba(28, 19, 48, 0.88) 55%, rgba(28, 19, 48, 0.15) 88%); }
+  .game-actions .btn { width: 100%; }
+}
+
+/* a gentle arrival: the welcome, then the games */
+@media (prefers-reduced-motion: no-preference) {
+  .home-hero h1, .home-lead, .game { animation: arrive 900ms var(--ease-out) both; }
+  .home-lead { animation-delay: 120ms; }
+  .game { animation-delay: 260ms; }
+  .game-soon { animation-delay: 380ms; }
+}
+@keyframes arrive { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
