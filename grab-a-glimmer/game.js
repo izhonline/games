@@ -1,5 +1,6 @@
-// Mercy Street page: entrances, the hero's light, the live Glimmer Rain
-// countdown, and a pocket rain to try. Everything reads fine without it.
+// Grab a Glimmer page: entrances, the hero's light, the live event
+// countdowns, a pocket rain to try, and copy buttons for the codes.
+// Everything reads fine without it.
 document.documentElement.classList.add("js");
 const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -85,23 +86,29 @@ if (!reduce && ctx) {
 }
 
 // ---------------------------------------------------------------------------
-// The live countdown: when the next Glimmer Rain falls, in the visitor's time.
-// Big rain: Saturday and Sunday 18:00 UTC for 3 minutes. Small rain: :30 past every hour.
-const BIG_LEN = 180 * 1000;
-const SMALL_LEN = 60 * 1000;
+// The live countdowns: when the next event starts, in the visitor's time.
+// Glimmer Rain: Saturday and Sunday 18:00 UTC for 3 minutes. Bubble Bash:
+// Wednesday 22:00 UTC for 10 minutes. Small rain: :30 past every hour for 1.
+const EVENTS = {
+  big: { days: [6, 0], hour: 18, len: 180 * 1000, when: "Saturday and Sunday, 18:00 UTC",
+    what: "Three minutes of falling Glimmers. Catch up to five, and each one is Rainlit (×2.5)." },
+  bash: { days: [3], hour: 22, len: 600 * 1000, when: "Wednesday, 22:00 UTC",
+    what: "Ten minutes of glowing bubbles. Pop up to four: each makes a Glimmer at home Bubbly (×2)." },
+  small: { len: 60 * 1000, when: "Half past every hour",
+    what: "A one-minute shower in every server, every hour. Catch up to two." },
+};
 let kind = "big";
-function nextBig(now) {
+function nextWeekly(now, ev) {
   for (let d = 0; d < 8; d++) {
-    const t = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + d, 18, 0, 0));
-    const wd = t.getUTCDay();
-    if ((wd === 6 || wd === 0) && t.getTime() + BIG_LEN > now.getTime()) return t;
+    const t = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + d, ev.hour, 0, 0));
+    if (ev.days.includes(t.getUTCDay()) && t.getTime() + ev.len > now.getTime()) return t;
   }
   return null;
 }
 function nextSmall(now) {
   const t = new Date(now);
   t.setUTCMinutes(30, 0, 0);
-  if (t.getTime() + SMALL_LEN <= now.getTime()) t.setUTCHours(t.getUTCHours() + 1);
+  if (t.getTime() + EVENTS.small.len <= now.getTime()) t.setUTCHours(t.getUTCHours() + 1);
   return t;
 }
 function span(ms) {
@@ -113,25 +120,42 @@ function span(ms) {
 }
 const whenEl = document.getElementById("rain-when");
 const countEl = document.getElementById("rain-count");
+const whatEl = document.getElementById("rain-what");
 const fmt = new Intl.DateTimeFormat(undefined, { weekday: "long", hour: "numeric", minute: "2-digit" });
 function tick() {
   const now = new Date();
-  const t = kind === "big" ? nextBig(now) : nextSmall(now);
+  const ev = EVENTS[kind];
+  const t = kind === "small" ? nextSmall(now) : nextWeekly(now, ev);
   if (!t) return;
-  const len = kind === "big" ? BIG_LEN : SMALL_LEN;
-  const falling = now >= t && now < new Date(t.getTime() + len);
-  countEl.textContent = falling ? "Falling now!" : span(t - now);
+  const on = now >= t && now < new Date(t.getTime() + ev.len);
+  countEl.textContent = on ? (kind === "bash" ? "Bubbles now!" : "Falling now!") : span(t - now);
   whenEl.textContent = `${fmt.format(t)}, your time`;
 }
 document.querySelectorAll(".rain-seg button").forEach((b) => {
   b.addEventListener("click", () => {
     kind = b.dataset.kind;
     document.querySelectorAll(".rain-seg button").forEach((x) => x.setAttribute("aria-checked", String(x === b)));
+    whatEl.textContent = EVENTS[kind].what;
     tick();
   });
 });
 tick();
 setInterval(tick, 1000);
+
+// ---------------------------------------------------------------------------
+// Codes: one tap copies the code.
+document.querySelectorAll(".copy").forEach((b) => {
+  b.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(b.dataset.code);
+      b.textContent = "Copied!";
+      b.classList.add("done");
+      setTimeout(() => { b.textContent = "Copy"; b.classList.remove("done"); }, 1800);
+    } catch {
+      b.textContent = b.dataset.code;
+    }
+  });
+});
 
 // ---------------------------------------------------------------------------
 // Make it rain: a pocket Glimmer Rain. Like the real one, you can catch five.
